@@ -1,0 +1,114 @@
+{% extends "staff/base_staff.html" %}
+{% load staff_ui %}
+
+{% block title %}Paintings - Sat34Arts Gallery{% endblock %}
+{% block eyebrow %}Catalogue{% endblock %}
+{% block page_title %}Paintings{% endblock %}
+{% block page_actions %}
+<a href="{% url 'staff:painting_create' %}" class="inline-flex items-center rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Add painting</a>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap gap-2 mb-5 text-xs">
+    <a href="{% url 'staff:painting_list' %}" class="rounded-full border border-line bg-white px-3 py-1.5 hover:border-terracotta">All {{ counts.total }}</a>
+    <a href="?publication=published" class="rounded-full border border-line bg-white px-3 py-1.5 hover:border-terracotta">Published {{ counts.published }}</a>
+    <a href="?publication=draft" class="rounded-full border border-line bg-white px-3 py-1.5 hover:border-terracotta">Draft {{ counts.draft }}</a>
+    <a href="?publication=archived" class="rounded-full border border-line bg-white px-3 py-1.5 hover:border-terracotta">Archived {{ counts.archived }}</a>
+    <a href="?availability=available" class="rounded-full border border-line bg-white px-3 py-1.5 hover:border-terracotta">Available {{ counts.available }}</a>
+    <a href="?availability=reserved" class="rounded-full border border-line bg-white px-3 py-1.5 hover:border-terracotta">Reserved {{ counts.reserved }}</a>
+    <a href="?availability=sold" class="rounded-full border border-line bg-white px-3 py-1.5 hover:border-terracotta">Sold {{ counts.sold }}</a>
+</div>
+
+<form method="get" class="bg-white border border-line rounded-lg p-4 shadow-soft mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+    <div class="lg:col-span-2">
+        <label for="q" class="field-label">Search</label>
+        <input type="text" name="q" id="q" value="{{ filters.q }}" class="field-input" placeholder="Title or reference code">
+    </div>
+    <div>
+        <label for="publication" class="field-label">Publication</label>
+        <select name="publication" id="publication" class="field-input">
+            <option value="">All</option>
+            {% for value, label in publication_choices %}<option value="{{ value }}" {% if filters.publication == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="availability" class="field-label">Availability</label>
+        <select name="availability" id="availability" class="field-input">
+            <option value="">All</option>
+            {% for value, label in availability_choices %}<option value="{{ value }}" {% if filters.availability == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="category" class="field-label">Category</label>
+        <select name="category" id="category" class="field-input">
+            <option value="">All</option>
+            {% for category in categories %}<option value="{{ category.pk }}" {% if filters.category == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div>
+        <label for="sort" class="field-label">Sort</label>
+        <select name="sort" id="sort" class="field-input">
+            <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest</option>
+            <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest</option>
+            <option value="price_high" {% if filters.sort == 'price_high' %}selected{% endif %}>Price high</option>
+            <option value="price_low" {% if filters.sort == 'price_low' %}selected{% endif %}>Price low</option>
+            <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Title</option>
+        </select>
+    </div>
+    <div class="lg:col-span-6 flex gap-2">
+        <button type="submit" class="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Apply</button>
+        <a href="{% url 'staff:painting_list' %}" class="rounded-md border border-line bg-white px-4 py-2 text-sm text-stone-700 hover:bg-subtle">Reset</a>
+    </div>
+</form>
+
+{% if paintings %}
+<div class="bg-white border border-line rounded-lg shadow-soft overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-subtle/70 border-b border-line">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Painting</th>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Reference</th>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Category</th>
+                    <th class="px-4 py-3 text-right text-xs uppercase tracking-[0.12em] text-muted">Price</th>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Availability</th>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Publication</th>
+                    <th class="px-4 py-3"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+                {% for painting in paintings %}
+                <tr class="hover:bg-linen/60">
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-3 min-w-[14rem]">
+                            <div class="w-14 h-16 bg-subtle border border-line rounded flex items-center justify-center overflow-hidden shrink-0">
+                                {% if painting.cover_image_card %}
+                                <img src="{{ painting.cover_image_card.url }}" alt="{{ painting.title }}" class="w-full h-full object-contain" loading="lazy">
+                                {% else %}
+                                <span class="text-[9px] uppercase tracking-wide text-muted">No image</span>
+                                {% endif %}
+                            </div>
+                            <div class="min-w-0">
+                                <a href="{% url 'staff:painting_edit' painting.pk %}" class="font-medium text-ink hover:text-terracotta truncate block">{{ painting.title }}</a>
+                                <p class="text-xs text-muted truncate">{{ painting.medium|default:"—" }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 tabular-num whitespace-nowrap">{{ painting.reference_code }}</td>
+                    <td class="px-4 py-3 text-stone-700">{{ painting.category.name }}</td>
+                    <td class="px-4 py-3 text-right tabular-num whitespace-nowrap">{{ painting.price|money }}</td>
+                    <td class="px-4 py-3">{% include "staff/includes/status_badge.html" with label=painting.get_availability_display tone=painting.availability|status_tone:"availability" %}</td>
+                    <td class="px-4 py-3">{% include "staff/includes/status_badge.html" with label=painting.get_publication_display tone=painting.publication|status_tone:"publication" %}</td>
+                    <td class="px-4 py-3 text-right"><a href="{% url 'staff:painting_edit' painting.pk %}" class="rounded-md border border-line bg-white px-3 py-1.5 text-xs text-stone-700 hover:bg-subtle">Edit</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% include "staff/includes/pagination.html" %}
+{% else %}
+{% url 'staff:painting_create' as create_url %}
+{% include "staff/includes/empty_state.html" with title="No paintings match" message="Adjust the search or filters, or add a new painting." action_url=create_url action_label="Add painting" %}
+{% endif %}
+{% endblock %}

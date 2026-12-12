@@ -1,0 +1,180 @@
+{% extends "staff/base_staff.html" %}
+{% load staff_ui %}
+
+{% block title %}{% if painting %}Edit {{ painting.reference_code }}{% else %}New painting{% endif %} - Sat34Arts Gallery{% endblock %}
+{% block eyebrow %}Paintings{% endblock %}
+{% block page_title %}{% if painting %}{{ painting.title }}{% else %}New painting{% endif %}{% endblock %}
+{% block page_actions %}
+<a href="{% url 'staff:painting_list' %}" class="inline-flex items-center rounded-md border border-line bg-white px-3 py-2 text-sm text-stone-700 hover:bg-subtle">Back</a>
+{% if painting %}
+<a href="{% url 'artworks:detail' painting.reference_code %}" class="inline-flex items-center rounded-md border border-line bg-white px-3 py-2 text-sm text-stone-700 hover:bg-subtle">View public page</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if painting %}
+<div class="bg-white border border-line rounded-lg p-5 shadow-soft mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-3 text-sm">
+        <span class="tabular-num font-medium">{{ painting.reference_code }}</span>
+        {% include "staff/includes/status_badge.html" with label=painting.get_availability_display tone=painting.availability|status_tone:"availability" %}
+        {% include "staff/includes/status_badge.html" with label=painting.get_publication_display tone=painting.publication|status_tone:"publication" %}
+        <span class="text-muted">Updated {{ painting.updated_at|date:"d M Y, H:i" }}</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+        {% if painting.publication != 'published' %}
+        <form id="action-publish" method="post" action="{% url 'staff:painting_action' painting.pk 'publish' %}">{% csrf_token %}</form>
+        <button type="button" data-confirm-form="action-publish" data-confirm-title="Publish painting?" data-confirm-message="It will become visible in the public gallery if it is available." class="rounded-md bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800">Publish</button>
+        {% endif %}
+        {% if painting.publication == 'published' %}
+        <form id="action-unpublish" method="post" action="{% url 'staff:painting_action' painting.pk 'unpublish' %}">{% csrf_token %}</form>
+        <button type="button" data-confirm-form="action-unpublish" data-confirm-title="Move to draft?" data-confirm-message="The painting will disappear from the public gallery." class="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900 hover:bg-amber-100">Unpublish</button>
+        {% endif %}
+        {% if painting.publication != 'archived' %}
+        <form id="action-archive" method="post" action="{% url 'staff:painting_action' painting.pk 'archive' %}">{% csrf_token %}</form>
+        <button type="button" data-confirm-form="action-archive" data-confirm-title="Archive painting?" data-confirm-message="Archived paintings are hidden from the public gallery." class="rounded-md border border-line bg-white px-3 py-2 text-sm text-stone-700 hover:bg-subtle">Archive</button>
+        {% endif %}
+        {% if painting.order_items.exists %}
+        <span class="rounded-md border border-line bg-subtle px-3 py-2 text-xs text-muted">Delete blocked: order history. Archive instead.</span>
+        {% else %}
+        <form id="action-delete" method="post" action="{% url 'staff:painting_delete' painting.pk %}">{% csrf_token %}</form>
+        <button type="button" data-confirm-form="action-delete" data-confirm-title="Delete painting?" data-confirm-message="This permanently deletes the painting and its images. It cannot be undone." class="rounded-md border border-red-200 bg-white px-3 py-2 text-sm text-red-700 hover:bg-red-50">Delete</button>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start" novalidate>
+    {% csrf_token %}
+    <div class="xl:col-span-2 space-y-6">
+        <section class="bg-white border border-line rounded-lg p-5 shadow-soft">
+            <h2 class="font-serif text-2xl mb-4">Details</h2>
+            {% if form.non_field_errors %}<div class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                    <label for="{{ form.title.id_for_label }}" class="field-label">Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<p class="field-error">{{ form.title.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="{{ form.description.id_for_label }}" class="field-label">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<p class="field-error">{{ form.description.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.category.id_for_label }}" class="field-label">Category</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}<p class="field-error">{{ form.category.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.price.id_for_label }}" class="field-label">Price (MWK)</label>
+                    {{ form.price }}
+                    {% if form.price.errors %}<p class="field-error">{{ form.price.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.medium.id_for_label }}" class="field-label">Medium</label>
+                    {{ form.medium }}
+                    {% if form.medium.errors %}<p class="field-error">{{ form.medium.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.dimensions.id_for_label }}" class="field-label">Dimensions</label>
+                    {{ form.dimensions }}
+                    {% if form.dimensions.errors %}<p class="field-error">{{ form.dimensions.errors|join:", " }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.year_created.id_for_label }}" class="field-label">Year created</label>
+                    {{ form.year_created }}
+                    {% if form.year_created.errors %}<p class="field-error">{{ form.year_created.errors|join:", " }}</p>{% endif %}
+                </div>
+                {% if painting %}
+                <div>
+                    <label class="field-label">Reference code</label>
+                    <input type="text" value="{{ painting.reference_code }}" readonly class="field-input bg-subtle">
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="bg-white border border-line rounded-lg p-5 shadow-soft">
+            <h2 class="font-serif text-2xl mb-1">Additional images</h2>
+            <p class="text-sm text-muted mb-4">JPEG, PNG or WebP, max 8 MB, longest side at least 600px. Only one image may be primary.</p>
+            {{ formset.management_form }}
+            {% if formset.non_form_errors %}<div class="mb-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ formset.non_form_errors|join:", " }}</div>{% endif %}
+            <div class="space-y-5">
+                {% for image_form in formset %}
+                <div class="border border-line rounded-md p-4">
+                    {% for hidden in image_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
+                        <div data-preview-container>
+                            <label class="field-label" for="{{ image_form.image.id_for_label }}">Image</label>
+                            {{ image_form.image }}
+                            {% if image_form.image.errors %}<p class="field-error">{{ image_form.image.errors|join:", " }}</p>{% endif %}
+                            <img class="preview-target hidden mt-2 h-24 object-contain border border-line rounded bg-subtle p-1" alt="Image preview">
+                            {% if image_form.instance.pk and image_form.instance.image %}
+                            <img src="{{ image_form.instance.image.url }}" alt="" class="mt-2 h-24 object-contain border border-line rounded bg-subtle p-1">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label class="field-label" for="{{ image_form.caption.id_for_label }}">Caption</label>
+                            {{ image_form.caption }}
+                            {% if image_form.caption.errors %}<p class="field-error">{{ image_form.caption.errors|join:", " }}</p>{% endif %}
+                        </div>
+                        <div class="flex items-center gap-4 pt-6">
+                            <label class="flex items-center gap-2 text-sm">{{ image_form.is_primary }} Primary</label>
+                            {% if image_form.instance.pk %}<label class="flex items-center gap-2 text-sm text-red-700">{{ image_form.DELETE }} Delete</label>{% endif %}
+                        </div>
+                    </div>
+                    {% if image_form.is_primary.errors %}<p class="field-error">{{ image_form.is_primary.errors|join:", " }}</p>{% endif %}
+                    {% for error in image_form.non_field_errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <div class="space-y-6">
+        <section class="bg-white border border-line rounded-lg p-5 shadow-soft">
+            <h2 class="font-serif text-2xl mb-4">Primary photo</h2>
+            <div data-preview-container>
+                {{ form.primary_photo }}
+                {% if form.primary_photo.errors %}<p class="field-error">{{ form.primary_photo.errors|join:", " }}</p>{% endif %}
+                <div class="mt-3 bg-subtle border border-line rounded flex items-center justify-center h-56 overflow-hidden">
+                    <img class="preview-target {% if not painting.primary_photo %}hidden{% endif %} max-h-full max-w-full object-contain" {% if painting.primary_photo %}src="{{ painting.primary_photo.url }}"{% endif %} alt="Primary preview">
+                    {% if not painting.primary_photo %}<span class="text-xs uppercase tracking-wide text-muted">No image yet</span>{% endif %}
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white border border-line rounded-lg p-5 shadow-soft text-sm text-muted">
+            <h2 class="font-serif text-2xl text-ink mb-2">Rules</h2>
+            <ul class="list-disc pl-5 space-y-1.5">
+                <li>Sold is set only by COD confirmation, never by hand.</li>
+                <li>A reserved painting keeps its price and cannot be unpublished.</li>
+                <li>A painting with order history can be archived but not deleted.</li>
+                <li>Draft and archived paintings are hidden from the public gallery.</li>
+            </ul>
+        </section>
+
+        <button type="submit" class="w-full rounded-md bg-terracotta px-5 py-3 text-sm font-medium text-white hover:bg-terracotta-dark">
+            {% if painting %}Save changes{% else %}Create painting{% endif %}
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('input[type="file"]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            var file = input.files && input.files[0];
+            if (!file || !file.type.startsWith('image/')) return;
+            var container = input.closest('[data-preview-container]');
+            var preview = container ? container.querySelector('.preview-target') : null;
+            if (!preview) return;
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove('hidden');
+        });
+    });
+});
+</script>
+{% endblock %}

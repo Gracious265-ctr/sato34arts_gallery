@@ -1,0 +1,23 @@
+<div id="lightbox" class="fixed inset-0 bg-stone-950/95 z-50 hidden" role="dialog" aria-modal="true" aria-label="Image viewer" aria-hidden="true">
+    <div class="absolute inset-0 flex items-center justify-center p-4 sm:p-8">
+        <div class="absolute top-0 left-0 right-0 flex items-center justify-between p-4 sm:p-6">
+            <p id="lightbox-counter" class="text-xs uppercase tracking-[0.18em] text-stone-300 tabular-num"></p>
+            <button type="button" id="lightbox-close" class="text-stone-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-full w-11 h-11 flex items-center justify-center focus-outline" aria-label="Close image viewer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+        </div>
+
+        <button type="button" id="lightbox-prev" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 text-stone-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-full w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center focus-outline" aria-label="Previous image">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <figure class="max-w-6xl w-full flex flex-col items-center">
+            <img id="lightbox-image" src="" alt="" class="max-h-[78vh] w-auto max-w-full object-contain shadow-2xl">
+            <figcaption id="lightbox-caption" class="mt-4 text-sm text-stone-300 text-center tracking-wide"></figcaption>
+        </figure>
+
+        <button type="button" id="lightbox-next" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 text-stone-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-full w-11 h-11 sm:w-12 sm:h-12 flex items-center justify-center focus-outline" aria-label="Next image">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="m9 5 7 7-7 7"/></svg>
+        </button>
+    </div>
+</div>

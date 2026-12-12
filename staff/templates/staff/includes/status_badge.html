@@ -1,0 +1,11 @@
+{% if tone == 'success' %}
+<span class="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800">{{ label }}</span>
+{% elif tone == 'danger' %}
+<span class="inline-flex items-center rounded-full border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-800">{{ label }}</span>
+{% elif tone == 'info' %}
+<span class="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-800">{{ label }}</span>
+{% elif tone == 'warning' %}
+<span class="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900">{{ label }}</span>
+{% else %}
+<span class="inline-flex items-center rounded-full border border-stone-300 bg-stone-100 px-2.5 py-1 text-xs font-medium text-stone-700">{{ label }}</span>
+{% endif %}

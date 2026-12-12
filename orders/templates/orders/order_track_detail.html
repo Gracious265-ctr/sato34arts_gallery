@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Order {{ order.order_number }} - Sat34Arts Gallery{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+  <div class="mb-8">
+    <p class="text-xs uppercase tracking-[0.2em] text-muted mb-3">Order confirmation</p>
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div>
+        <h1 class="font-serif text-4xl sm:text-5xl text-ink">Order <span class="tabular-num">{{ order.order_number }}</span></h1>
+        <p class="mt-3 text-muted">Placed on <span class="tabular-num">{{ order.created_at|date:"M d, Y" }}</span> at <span class="tabular-num">{{ order.created_at|date:"H:i" }}</span>. Keep this page link for your records.</p>
+      </div>
+      <div>
+        {% if order.status == 'pending' %}
+          <span class="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-3 py-1.5 text-xs font-medium text-amber-900"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Pending</span>
+        {% elif order.status == 'processing' %}
+          <span class="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-900"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Processing</span>
+        {% elif order.status == 'shipped' %}
+          <span class="inline-flex items-center gap-2 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-medium text-indigo-900"><span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span>Shipped</span>
+        {% elif order.status == 'delivered' %}
+          <span class="inline-flex items-center gap-2 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-900"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Delivered</span>
+        {% elif order.status == 'cancelled' %}
+          <span class="inline-flex items-center gap-2 rounded-full bg-red-50 border border-red-200 px-3 py-1.5 text-xs font-medium text-red-900"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Cancelled</span>
+        {% elif order.status == 'refunded' %}
+          <span class="inline-flex items-center gap-2 rounded-full bg-stone-100 border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700"><span class="w-1.5 h-1.5 rounded-full bg-stone-500"></span>Refunded</span>
+        {% else %}
+          <span class="inline-flex items-center gap-2 rounded-full bg-stone-100 border border-stone-300 px-3 py-1.5 text-xs font-medium text-stone-700">{{ order.get_status_display }}</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div class="lg:col-span-7 space-y-6">
+      <div class="bg-white border border-line rounded-lg p-6 shadow-soft">
+        <h2 class="font-serif text-2xl text-ink mb-5">Artworks</h2>
+        <div class="divide-y divide-line">
+          {% for item in order.items.all %}
+          <div class="py-4 first:pt-0 last:pb-0 flex items-start justify-between gap-4">
+            <div>
+              <p class="font-medium text-ink">{{ item.artwork_title|default:item.artwork.title }}</p>
+              <p class="mt-1 text-sm text-muted">Ref. <span class="tabular-num">{{ item.artwork_reference|default:item.artwork.reference_code }}</span></p>
+              <p class="mt-1 text-sm text-muted">Qty <span class="tabular-num">{{ item.quantity }}</span></p>
+            </div>
+            <p class="text-sm font-medium text-ink tabular-num whitespace-nowrap">MWK {{ item.total_price|floatformat:0|intcomma }}</p>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="mt-5 border-t border-line pt-5 space-y-2 text-sm">
+          <div class="flex justify-between gap-4"><span class="text-muted">Artwork total</span><span class="text-ink tabular-num">MWK {{ order.total_price|floatformat:0|intcomma }}</span></div>
+          <div class="flex justify-between gap-4"><span class="text-muted">Delivery</span><span class="text-ink tabular-num">MWK {{ order.delivery_charge|floatformat:0|intcomma }}</span></div>
+          <div class="flex justify-between gap-4 pt-2 border-t border-line text-base"><span class="font-medium text-stone-700">Total</span><span class="font-medium text-ink tabular-num">MWK {{ order.total_with_delivery|floatformat:0|intcomma }}</span></div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-line rounded-lg p-6 shadow-soft">
+        <h2 class="font-serif text-2xl text-ink mb-5">Delivery</h2>
+        <dl class="space-y-3 text-sm">
+          <div class="flex justify-between gap-4">
+            <dt class="text-muted">Delivery status</dt>
+            <dd>
+              {% if order.delivery %}
+                <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium border
+                  {% if order.delivery.status == 'delivered' %}bg-emerald-50 text-emerald-800 border-emerald-200
+                  {% elif order.delivery.status == 'in_transit' %}bg-blue-50 text-blue-800 border-blue-200
+                  {% elif order.delivery.status == 'failed' %}bg-red-50 text-red-800 border-red-200
+                  {% else %}bg-stone-100 text-stone-700 border-stone-200{% endif %}">
+                  {{ order.delivery.get_status_display }}
+                </span>
+              {% else %}
+                <span class="text-muted">Not available</span>
+              {% endif %}
+            </dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-muted">Recipient</dt>
+            <dd class="font-medium text-ink text-right">{{ order.customer_name }}</dd>
+          </div>
+          <div class="pt-2 border-t border-line">
+            <dt class="text-muted mb-2">Delivery address</dt>
+            <dd class="text-ink whitespace-pre-line leading-relaxed">{% if order.delivery %}{{ order.delivery.delivery_address }}{% else %}<span class="text-muted">Not available</span>{% endif %}</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="lg:col-span-5 space-y-6">
+      <div class="bg-white border border-line rounded-lg p-6 shadow-soft">
+        <h2 class="font-serif text-2xl text-ink mb-5">Order status</h2>
+
+        <div class="space-y-4">
+          <div class="flex gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-2.5 h-2.5 rounded-full mt-1.5 {% if order.status %}bg-terracotta{% else %}bg-stone-300{% endif %}"></span>
+              <span class="w-px flex-1 bg-line mt-1"></span>
+            </div>
+            <div class="pb-4">
+              <p class="text-sm font-medium text-ink">Order placed</p>
+              <p class="text-xs text-muted mt-0.5">We received your order.</p>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-2.5 h-2.5 rounded-full mt-1.5 {% if order.payment.status == 'paid' %}bg-terracotta{% elif order.payment.status == 'failed' %}bg-red-500{% else %}bg-stone-300{% endif %}"></span>
+              <span class="w-px flex-1 bg-line mt-1"></span>
+            </div>
+            <div class="pb-4">
+              <p class="text-sm font-medium text-ink">Payment</p>
+              <p class="text-xs text-muted mt-0.5">
+                {{ order.get_payment_method_display }} &middot;
+                {% if order.payment %}{{ order.payment.get_status_display }}{% else %}Pending{% endif %}
+              </p>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-2.5 h-2.5 rounded-full mt-1.5 {% if order.status == 'processing' or order.status == 'shipped' or order.status == 'delivered' %}bg-terracotta{% else %}bg-stone-300{% endif %}"></span>
+              <span class="w-px flex-1 bg-line mt-1"></span>
+            </div>
+            <div class="pb-4">
+              <p class="text-sm font-medium text-ink">Processing</p>
+              <p class="text-xs text-muted mt-0.5">Your artwork is being prepared.</p>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-2.5 h-2.5 rounded-full mt-1.5 {% if order.delivery and order.delivery.status == 'in_transit' or order.status == 'shipped' or order.status == 'delivered' %}bg-terracotta{% else %}bg-stone-300{% endif %}"></span>
+              <span class="w-px flex-1 bg-line mt-1"></span>
+            </div>
+            <div class="pb-4">
+              <p class="text-sm font-medium text-ink">In transit</p>
+              <p class="text-xs text-muted mt-0.5">Your artwork is on the way.</p>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="flex flex-col items-center">
+              <span class="w-2.5 h-2.5 rounded-full mt-1.5 {% if order.status == 'delivered' %}bg-terracotta{% else %}bg-stone-300{% endif %}"></span>
+            </div>
+            <div>
+              <p class="text-sm font-medium text-ink">Delivered</p>
+              <p class="text-xs text-muted mt-0.5">Order completed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-subtle/70 border border-line rounded-lg p-5 text-sm">
+        <p class="font-medium text-ink">Need help?</p>
+        <p class="mt-2 text-muted leading-relaxed">If you have a question about this order, contact us and include your order number <span class="tabular-num text-stone-700">{{ order.order_number }}</span>.</p>
+        <a href="{% url 'artworks:contact' %}" class="mt-3 inline-flex text-terracotta hover:text-terracotta-dark underline underline-offset-2">Contact the gallery</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

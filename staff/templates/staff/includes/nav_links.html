@@ -1,0 +1,15 @@
+{% with current=request.resolver_match.url_name %}
+<a href="{% url 'staff:dashboard' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'dashboard' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Dashboard</a>
+<a href="{% url 'staff:painting_list' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'painting_list' or current == 'painting_create' or current == 'painting_edit' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Paintings</a>
+<a href="{% url 'staff:category_list' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'category_list' or current == 'category_create' or current == 'category_edit' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Categories</a>
+<a href="{% url 'staff:order_list' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'order_list' or current == 'order_detail' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Orders</a>
+<a href="{% url 'staff:delivery_list' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'delivery_list' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Deliveries</a>
+<a href="{% url 'staff:payment_list' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'payment_list' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Payments</a>
+<a href="{% url 'staff:reports' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'reports' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Reports</a>
+<a href="{% url 'staff:gallery_settings' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'gallery_settings' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Gallery settings</a>
+<a href="{% url 'staff:audit_list' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'audit_list' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Audit log</a>
+{% if user.is_superuser %}
+<a href="{% url 'staff:staff_list' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'staff_list' or current == 'staff_password' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Staff accounts</a>
+{% endif %}
+<a href="{% url 'staff:password_change' %}" class="block rounded-md px-3 py-2 transition-colors {% if current == 'password_change' %}bg-subtle text-ink font-medium{% else %}text-stone-700 hover:bg-subtle hover:text-ink{% endif %}">Change password</a>
+{% endwith %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Checkout - Sat34Arts Gallery{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <div class="mb-8 max-w-3xl">
+        <p class="text-xs uppercase tracking-[0.2em] text-muted mb-3">Checkout</p>
+        <h1 class="font-serif text-4xl sm:text-5xl text-ink">Complete your order</h1>
+        <p class="mt-3 text-muted leading-relaxed">Original artwork direct from the artist. Each piece is unique. Check out as a guest &mdash; no account needed.</p>
+    </div>
+
+    {% if cart_items %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white border border-line rounded-lg p-5 sm:p-6 shadow-soft">
+                <div class="flex items-center justify-between gap-4 mb-5">
+                    <h2 class="font-serif text-2xl text-ink">Your order</h2>
+                    <span class="text-sm text-muted tabular-num">{{ total_items }} item{{ total_items|pluralize }}</span>
+                </div>
+                <div class="divide-y divide-line">
+                    {% for item in cart_items %}
+                    <div class="flex gap-4 py-4 first:pt-0 last:pb-0">
+                        <a href="{% url 'artworks:detail' item.artwork.reference_code %}" class="flex-shrink-0 w-24 h-28 bg-subtle border border-line rounded-md p-2 flex items-center justify-center focus-outline">
+                            {% if item.artwork.cover_image_card %}
+                            <img src="{{ item.artwork.cover_image_card.url }}" alt="{{ item.artwork.title }}" class="max-h-full max-w-full object-contain" loading="lazy" decoding="async">
+                            {% else %}
+                            <span class="text-[10px] uppercase tracking-[0.14em] text-muted text-center">No image</span>
+                            {% endif %}
+                        </a>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[11px] uppercase tracking-[0.14em] text-muted">{{ item.artwork.category.name }}</p>
+                            <a href="{% url 'artworks:detail' item.artwork.reference_code %}" class="mt-1 font-serif text-xl text-ink hover:text-terracotta transition-colors block">{{ item.artwork.title }}</a>
+                            <p class="text-xs text-muted mt-1">Ref. <span class="tabular-num">{{ item.artwork.reference_code }}</span></p>
+                        </div>
+                        <p class="text-sm font-medium text-ink tabular-num whitespace-nowrap">MWK {{ item.total_price|floatformat:0|intcomma }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'orders:place' %}" class="bg-white border border-line rounded-lg p-5 sm:p-6 shadow-soft space-y-6" id="checkout-form">
+                {% csrf_token %}
+                <div>
+                    <h2 class="font-serif text-2xl text-ink">Contact & delivery</h2>
+                    <p class="mt-1 text-sm text-muted">We'll use this information to confirm your order and arrange delivery.</p>
+                </div>
+
+                {% if form.non_field_errors %}
+                <div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="id_customer_name" class="field-label">Full name <span class="text-terracotta">*</span></label>
+                        <input type="text" name="customer_name" id="id_customer_name" value="{{ form.customer_name.value|default:'' }}" required autocomplete="name"
+                               class="field-input {% if form.customer_name.errors %}border-red-300 focus:border-red-500{% endif %}" placeholder="Your full name">
+                        {% if form.customer_name.errors %}<p class="mt-1.5 text-xs text-red-700">{{ form.customer_name.errors|join:", " }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label for="id_customer_phone" class="field-label">Phone number <span class="text-terracotta">*</span></label>
+                        <input type="tel" name="customer_phone" id="id_customer_phone" value="{{ form.customer_phone.value|default:'' }}" required autocomplete="tel"
+                               class="field-input {% if form.customer_phone.errors %}border-red-300{% endif %}" placeholder="e.g. 0999123456">
+                        {% if form.customer_phone.errors %}<p class="mt-1.5 text-xs text-red-700">{{ form.customer_phone.errors|join:", " }}</p>{% else %}<p class="mt-1.5 text-xs text-muted">Malawi number for delivery coordination.</p>{% endif %}
+                    </div>
+                    <div>
+                        <label for="id_customer_email" class="field-label">Email address <span class="text-terracotta">*</span></label>
+                        <input type="email" name="customer_email" id="id_customer_email" value="{{ form.customer_email.value|default:'' }}" required autocomplete="email"
+                               class="field-input {% if form.customer_email.errors %}border-red-300{% endif %}" placeholder="you@example.com">
+                        {% if form.customer_email.errors %}<p class="mt-1.5 text-xs text-red-700">{{ form.customer_email.errors|join:", " }}</p>{% endif %}
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="id_delivery_address" class="field-label">Delivery address <span class="text-terracotta">*</span></label>
+                        <textarea name="delivery_address" id="id_delivery_address" rows="4" required
+                                  class="field-input {% if form.delivery_address.errors %}border-red-300{% endif %}" placeholder="Street/area, city/town, district, and any delivery notes">{{ form.delivery_address.value|default:'' }}</textarea>
+                        {% if form.delivery_address.errors %}<p class="mt-1.5 text-xs text-red-700">{{ form.delivery_address.errors|join:", " }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="border-t border-line pt-6">
+                    <p class="text-[11px] uppercase tracking-[0.18em] text-muted mb-4">Payment method</p>
+                    <div class="space-y-3">
+                        <label class="flex items-start gap-3 p-4 border border-line rounded-md cursor-pointer hover:bg-subtle/50 transition-colors has-[:checked]:border-terracotta has-[:checked]:bg-terracotta/[0.03]">
+                            <input type="radio" name="payment_method" value="cod" class="mt-1 text-terracotta focus:ring-terracotta" checked>
+                            <span>
+                                <span class="block text-sm font-medium text-ink">Cash on delivery</span>
+                                <span class="block text-xs text-muted mt-1">Pay in cash when your artwork is delivered. No online payment or pickup.</span>
+                            </span>
+                        </label>
+                    </div>
+                    <input type="hidden" name="payment_method" value="cod">
+                    {% if form.payment_method.errors %}<p class="mt-2 text-xs text-red-700">{{ form.payment_method.errors|join:", " }}</p>{% endif %}
+                </div>
+
+                <div class="border-t border-line pt-6 flex flex-col sm:flex-row gap-3">
+                    <button type="submit" class="inline-flex justify-center items-center rounded-md bg-terracotta px-6 py-3.5 text-sm font-medium text-white hover:bg-terracotta-dark transition-colors focus-outline shadow-soft">
+                        Place order
+                    </button>
+                    <a href="{% url 'cart:cart_detail' %}" class="inline-flex justify-center items-center rounded-md border border-stone-300 bg-white px-6 py-3.5 text-sm font-medium text-stone-700 hover:bg-subtle transition-colors focus-outline">
+                        Return to cart
+                    </a>
+                </div>
+                <p class="text-xs text-muted">By placing your order, you confirm your contact and delivery details are correct.</p>
+            </form>
+        </div>
+
+        <div class="lg:col-span-5">
+            <div class="bg-white border border-line rounded-lg p-6 shadow-soft sticky top-24">
+                <h2 class="font-serif text-2xl text-ink">Summary</h2>
+                <div class="mt-5 space-y-3 text-sm">
+                    <div class="flex justify-between gap-4">
+                        <span class="text-muted">Artworks (<span class="tabular-num">{{ total_items }}</span>)</span>
+                        <span class="text-ink tabular-num">MWK {{ total_price|floatformat:0|intcomma }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-muted">Delivery</span>
+                        <span class="text-muted">To be confirmed</span>
+                    </div>
+                </div>
+                <div class="mt-5 border-t border-line pt-5 flex justify-between gap-4 items-baseline">
+                    <span class="text-sm font-medium text-stone-700">Total due</span>
+                    <span class="text-2xl font-medium text-ink tabular-num">MWK {{ total_price|floatformat:0|intcomma }}</span>
+                </div>
+                <div class="mt-6 bg-subtle/70 border border-line rounded-md p-4 text-xs text-muted space-y-2">
+                    <p class="font-medium text-stone-700">A note on originals</p>
+                    <p>Each artwork is one of a kind. Placing your order reserves the selected piece while payment/delivery is arranged.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-white border border-line rounded-lg p-12 text-center max-w-xl mx-auto">
+        <h2 class="font-serif text-3xl text-ink">Your cart is empty</h2>
+        <p class="mt-3 text-muted">Add an artwork before checking out.</p>
+        <a href="{% url 'artworks:gallery' %}" class="mt-6 inline-flex items-center rounded-md bg-ink px-5 py-3 text-sm font-medium text-white hover:bg-stone-800">Browse the gallery</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+

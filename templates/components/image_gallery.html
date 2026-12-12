@@ -1,0 +1,43 @@
+<div>
+    <div class="bg-subtle border border-line rounded-lg p-4 sm:p-8 flex items-center justify-center min-h-[320px] sm:min-h-[480px]">
+        {% if gallery_images %}
+        <button type="button" id="main-image-button" class="w-full flex items-center justify-center cursor-zoom-in focus-outline rounded-sm group" data-index="0" aria-label="Open image in full screen">
+            <img id="main-image"
+                 src="{{ gallery_images.0.display_url }}"
+                 alt="{{ gallery_images.0.alt }}"
+                 class="max-h-[72vh] w-auto max-w-full object-contain transition-opacity duration-200"
+                 loading="eager" decoding="async">
+        </button>
+        {% else %}
+        <div class="w-full min-h-[280px] sm:min-h-[420px] flex flex-col items-center justify-center text-stone-400 border border-dashed border-stone-300 bg-linen/60 rounded">
+            <svg class="w-14 h-14 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.25" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            <p class="text-base font-medium text-stone-500">Image coming soon</p>
+            <p class="text-sm text-muted mt-1">This artwork can still be viewed and purchased.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="mt-3 flex items-center justify-between gap-4 text-xs text-muted">
+        <p>{% if gallery_images %}<span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15zM10 7.5v5m-2.5-2.5h5"/></svg>Click image to view full screen</span>{% else %}No image uploaded yet{% endif %}</p>
+        {% if gallery_images|length > 1 %}
+        <p class="tabular-num"><span id="gallery-current">1</span> / {{ gallery_images|length }}</p>
+        {% endif %}
+    </div>
+
+    {% if gallery_images|length > 1 %}
+    <div class="mt-4 flex gap-3 overflow-x-auto pb-2 -mx-1 px-1" aria-label="Artwork images">
+        {% for image in gallery_images %}
+        <button type="button"
+                class="gallery-thumb flex-shrink-0 w-20 h-20 sm:w-24 sm:h-24 bg-white border rounded-md p-1.5 flex items-center justify-center focus-outline transition-all {% if forloop.first %}border-terracotta ring-1 ring-terracotta/30{% else %}border-line hover:border-stone-400{% endif %}"
+                data-index="{{ forloop.counter0 }}"
+                data-display-url="{{ image.display_url }}"
+                data-full-url="{{ image.full_url }}"
+                data-alt="{{ image.alt }}"
+                aria-label="View image {{ forloop.counter }}"
+                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+            <img src="{{ image.thumb_url }}" alt="" class="max-h-full max-w-full object-contain" loading="lazy" decoding="async">
+        </button>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>

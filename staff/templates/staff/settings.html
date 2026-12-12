@@ -1,0 +1,41 @@
+{% extends "staff/base_staff.html" %}
+
+{% block title %}Gallery settings - Sat34Arts Gallery{% endblock %}
+{% block eyebrow %}Configuration{% endblock %}
+{% block page_title %}Gallery settings{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="max-w-3xl space-y-6">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+
+    <section class="bg-white border border-line rounded-lg p-5 shadow-soft space-y-4">
+        <h2 class="font-serif text-2xl">Public identity</h2>
+        <p class="text-sm text-muted">Brand name is fixed to <strong>Sat34Arts Gallery</strong>.</p>
+        <div><label for="{{ form.tagline.id_for_label }}" class="field-label">Tagline</label>{{ form.tagline }}{% if form.tagline.errors %}<p class="field-error">{{ form.tagline.errors|join:", " }}</p>{% endif %}</div>
+        <div><label for="{{ form.about_text.id_for_label }}" class="field-label">About text</label>{{ form.about_text }}<p class="mt-1 text-xs text-muted">Shown on the public About page when filled.</p>{% if form.about_text.errors %}<p class="field-error">{{ form.about_text.errors|join:", " }}</p>{% endif %}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label for="{{ form.contact_email.id_for_label }}" class="field-label">Contact email</label>{{ form.contact_email }}{% if form.contact_email.errors %}<p class="field-error">{{ form.contact_email.errors|join:", " }}</p>{% endif %}</div>
+            <div><label for="{{ form.contact_phone.id_for_label }}" class="field-label">Contact phone</label>{{ form.contact_phone }}{% if form.contact_phone.errors %}<p class="field-error">{{ form.contact_phone.errors|join:", " }}</p>{% endif %}</div>
+        </div>
+        <div><label for="{{ form.business_address.id_for_label }}" class="field-label">Business address / area</label>{{ form.business_address }}{% if form.business_address.errors %}<p class="field-error">{{ form.business_address.errors|join:", " }}</p>{% endif %}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div><label for="{{ form.logo.id_for_label }}" class="field-label">Logo</label>{{ form.logo }}{% if profile.logo %}<img src="{{ profile.logo.url }}" alt="Current logo" class="mt-2 h-16 object-contain border border-line rounded bg-subtle p-1">{% endif %}{% if form.logo.errors %}<p class="field-error">{{ form.logo.errors|join:", " }}</p>{% endif %}</div>
+            <div><label for="{{ form.default_delivery_charge.id_for_label }}" class="field-label">Default delivery charge (MWK)</label>{{ form.default_delivery_charge }}<p class="mt-1 text-xs text-muted">Used at checkout by the delivery calculator.</p>{% if form.default_delivery_charge.errors %}<p class="field-error">{{ form.default_delivery_charge.errors|join:", " }}</p>{% endif %}</div>
+        </div>
+    </section>
+
+    <section class="bg-white border border-line rounded-lg p-5 shadow-soft space-y-4">
+        <h2 class="font-serif text-2xl">Links and policies</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div><label for="{{ form.facebook_url.id_for_label }}" class="field-label">Facebook URL</label>{{ form.facebook_url }}{% if form.facebook_url.errors %}<p class="field-error">{{ form.facebook_url.errors|join:", " }}</p>{% endif %}</div>
+            <div><label for="{{ form.instagram_url.id_for_label }}" class="field-label">Instagram URL</label>{{ form.instagram_url }}{% if form.instagram_url.errors %}<p class="field-error">{{ form.instagram_url.errors|join:", " }}</p>{% endif %}</div>
+            <div><label for="{{ form.whatsapp_url.id_for_label }}" class="field-label">WhatsApp URL</label>{{ form.whatsapp_url }}{% if form.whatsapp_url.errors %}<p class="field-error">{{ form.whatsapp_url.errors|join:", " }}</p>{% endif %}</div>
+        </div>
+        <div><label for="{{ form.shipping_policy.id_for_label }}" class="field-label">Shipping policy</label>{{ form.shipping_policy }}{% if form.shipping_policy.errors %}<p class="field-error">{{ form.shipping_policy.errors|join:", " }}</p>{% endif %}</div>
+        <div><label for="{{ form.return_policy.id_for_label }}" class="field-label">Return policy</label>{{ form.return_policy }}{% if form.return_policy.errors %}<p class="field-error">{{ form.return_policy.errors|join:", " }}</p>{% endif %}</div>
+    </section>
+
+    <button type="submit" class="rounded-md bg-terracotta px-5 py-3 text-sm font-medium text-white hover:bg-terracotta-dark">Save settings</button>
+</form>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% load staff_ui %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Studio - Sat34Arts Gallery{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: { extend: {
+          colors: {
+            linen: '#FAF8F5', surface: '#FFFFFF', subtle: '#F2EFE9', ink: '#18181B',
+            muted: '#57534E', line: '#E5E0D8', terracotta: '#9A3412', 'terracotta-dark': '#7C2D12',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          boxShadow: { soft: '0 1px 2px rgba(24,24,27,0.04), 0 8px 24px rgba(24,24,27,0.03)' },
+        } }
+      }
+    </script>
+    <style>
+      :root { --linen:#FAF8F5; --surface:#FFFFFF; --subtle:#F2EFE9; --ink:#18181B; --muted:#57534E; --line:#E5E0D8; --terracotta:#9A3412; }
+      html { scroll-behavior: smooth; }
+      body { font-family: "Plus Jakarta Sans", sans-serif; background: var(--linen); color: var(--ink); }
+      .font-serif { font-family: "Cormorant Garamond", serif; }
+      .tabular-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+      .focus-outline:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+        outline: 2px solid var(--terracotta); outline-offset: 2px;
+      }
+      .field-input {
+        width: 100%; border-radius: .375rem; border: 1px solid #D6D3D1; background: #fff;
+        padding: .65rem .8rem; color: #18181B; font-size: .9rem;
+        box-shadow: 0 1px 2px rgba(24,24,27,.03);
+      }
+      .field-input:focus { outline: 2px solid #9A3412; outline-offset: 1px; border-color: #9A3412; }
+      .field-label { display:block; font-size:.8rem; font-weight:600; color:#44403C; margin-bottom:.35rem; }
+      .field-error { color:#B91C1C; font-size:.75rem; margin-top:.25rem; }
+      table { border-collapse: collapse; }
+    </style>
+</head>
+<body class="min-h-screen bg-linen text-ink antialiased">
+<div class="min-h-screen lg:flex">
+    <!-- Sidebar (desktop) -->
+    <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-line bg-surface min-h-screen sticky top-0 max-h-screen">
+        <div class="px-5 py-6 border-b border-line">
+            <a href="{% url 'staff:dashboard' %}" class="block focus-outline rounded-sm">
+                <span class="font-serif text-2xl font-semibold text-ink">Sat34Arts</span>
+                <span class="block text-[10px] uppercase tracking-[0.28em] text-muted mt-1">Studio</span>
+            </a>
+        </div>
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1 text-sm" aria-label="Studio">
+            {% include "staff/includes/nav_links.html" %}
+        </nav>
+        <div class="border-t border-line px-4 py-4">
+            <p class="text-xs text-muted truncate">{{ user.email }}</p>
+            <form method="post" action="{% url 'staff:logout' %}" class="mt-2">
+                {% csrf_token %}
+                <button type="submit" class="text-sm text-terracotta hover:text-terracotta-dark">Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="flex-1 min-w-0">
+        <!-- Mobile top bar -->
+        <div class="lg:hidden border-b border-line bg-surface">
+            <div class="px-4 py-3 flex items-center justify-between gap-4">
+                <a href="{% url 'staff:dashboard' %}" class="font-serif text-xl font-semibold">Sat34Arts <span class="text-xs uppercase tracking-[0.2em] text-muted">Studio</span></a>
+                <button id="studio-menu-button" type="button" class="p-2 rounded-md border border-line text-muted focus-outline" aria-controls="studio-menu" aria-expanded="false" aria-label="Open studio menu">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-width="1.5" d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+            <div id="studio-menu" class="hidden border-t border-line px-3 py-3">
+                <nav class="space-y-1 text-sm" aria-label="Studio mobile">
+                    {% include "staff/includes/nav_links.html" %}
+                </nav>
+                <div class="mt-3 border-t border-line pt-3">
+                    <p class="text-xs text-muted truncate">{{ user.email }}</p>
+                    <form method="post" action="{% url 'staff:logout' %}" class="mt-2">
+                        {% csrf_token %}
+                        <button type="submit" class="text-sm text-terracotta">Logout</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page header -->
+        <header class="bg-linen/95 backdrop-blur border-b border-line sticky top-0 z-30">
+            <div class="px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.2em] text-muted">{% block eyebrow %}Studio{% endblock %}</p>
+                    <h1 class="font-serif text-3xl text-ink mt-1">{% block page_title %}Dashboard{% endblock %}</h1>
+                </div>
+                <div class="flex items-center gap-3">
+                    {% block page_actions %}{% endblock %}
+                    <a href="{% url 'artworks:gallery' %}" class="inline-flex items-center rounded-md border border-line bg-white px-3 py-2 text-sm text-stone-700 hover:bg-subtle transition-colors focus-outline">View public site</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            {% if messages %}
+            <div class="mb-6 space-y-3">
+                {% for message in messages %}
+                <div class="rounded-md border px-4 py-3 text-sm
+                    {% if message.tags == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-900
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}bg-red-50 border-red-200 text-red-900
+                    {% elif message.tags == 'warning' %}bg-amber-50 border-amber-200 text-amber-900
+                    {% else %}bg-subtle border-line text-stone-800{% endif %}" role="alert">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<!-- Shared accessible confirmation dialog -->
+{% include "staff/includes/confirm_dialog.html" %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var menuButton = document.getElementById('studio-menu-button');
+    var menu = document.getElementById('studio-menu');
+    if (menuButton && menu) {
+        menuButton.addEventListener('click', function () {
+            var expanded = menuButton.getAttribute('aria-expanded') === 'true';
+            menuButton.setAttribute('aria-expanded', String(!expanded));
+            menu.classList.toggle('hidden');
+        });
+    }
+
+    var dialog = document.getElementById('confirm-dialog');
+    var pendingForm = null;
+    if (dialog) {
+        document.querySelectorAll('[data-confirm-form]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                pendingForm = document.getElementById(button.getAttribute('data-confirm-form'));
+                document.getElementById('confirm-title').textContent = button.getAttribute('data-confirm-title') || 'Are you sure?';
+                document.getElementById('confirm-message').textContent = button.getAttribute('data-confirm-message') || 'This action cannot be undone.';
+                dialog.showModal();
+            });
+        });
+        document.getElementById('confirm-cancel').addEventListener('click', function () { dialog.close(); });
+        document.getElementById('confirm-ok').addEventListener('click', function () {
+            if (pendingForm) { dialog.close(); pendingForm.submit(); }
+        });
+    }
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

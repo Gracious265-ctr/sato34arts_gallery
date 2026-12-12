@@ -1,0 +1,7 @@
+<div class="bg-white border border-line rounded-lg p-10 text-center">
+    <p class="font-serif text-2xl text-ink">{{ title|default:"Nothing here yet" }}</p>
+    <p class="mt-2 text-sm text-muted">{{ message|default:"There is nothing to show for this filter." }}</p>
+    {% if action_url %}
+    <a href="{{ action_url }}" class="mt-5 inline-flex items-center rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">{{ action_label|default:"Continue" }}</a>
+    {% endif %}
+</div>

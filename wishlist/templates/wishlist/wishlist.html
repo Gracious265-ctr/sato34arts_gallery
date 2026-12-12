@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Wishlist - Sat34Arts Gallery{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="mb-8">
+        <p class="text-sm uppercase tracking-[0.18em] text-stone-500 mb-2">Saved works</p>
+        <h1 class="font-serif text-3xl sm:text-4xl text-stone-900">My wishlist</h1>
+        <p class="mt-2 text-stone-600">Artworks you’ve saved to revisit later.</p>
+    </div>
+
+    {% if items %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for item in items %}
+        <div class="bg-white border border-stone-200 rounded-lg overflow-hidden">
+            <a href="{% url 'artworks:detail' item.artwork.reference_code %}" class="block bg-stone-100 aspect-[4/5] flex items-center justify-center p-4 sm:p-6 focus-outline">
+                {% if item.artwork.cover_image_card %}
+                <img src="{{ item.artwork.cover_image_card.url }}" alt="{{ item.artwork.title }}" class="max-h-full max-w-full w-auto h-auto object-contain" loading="lazy" decoding="async">
+                {% else %}
+                <div class="w-full h-full min-h-[180px] flex items-center justify-center text-stone-400 border border-dashed border-stone-300 bg-stone-50">
+                    <span class="text-sm">No image</span>
+                </div>
+                {% endif %}
+            </a>
+            <div class="p-4 sm:p-5">
+                <p class="text-xs uppercase tracking-wide text-stone-500 mb-1">{{ item.artwork.category.name }}</p>
+                <a href="{% url 'artworks:detail' item.artwork.reference_code %}" class="font-serif text-xl text-stone-900 hover:text-amber-800 focus-outline">{{ item.artwork.title }}</a>
+                <p class="mt-2 text-stone-800 font-medium">MWK {{ item.artwork.price|floatformat:0|intcomma }}</p>
+                <div class="mt-4 flex items-center gap-3">
+                    <a href="{% url 'artworks:detail' item.artwork.reference_code %}" class="inline-flex items-center justify-center rounded-md border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-stone-800 hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:ring-offset-2 transition-colors">View</a>
+                    <form method="post" action="{% url 'wishlist:remove_from_wishlist' item.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="inline-flex items-center justify-center rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 hover:border-red-300 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors">
+                            Remove
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="bg-white border border-stone-200 rounded-lg p-10 text-center max-w-2xl">
+        <h2 class="font-serif text-2xl text-stone-900 mb-2">Your wishlist is empty</h2>
+        <p class="text-stone-600 mb-6">Save artworks you love so you can find them easily later.</p>
+        <a href="{% url 'artworks:gallery' %}" class="inline-flex items-center justify-center rounded-md bg-stone-900 px-5 py-3 text-sm font-medium text-white hover:bg-stone-700 focus:outline-none focus:ring-2 focus:ring-amber-600 focus:ring-offset-2 transition-colors">
+            Browse the gallery
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "staff/base_staff.html" %}
+{% load staff_ui %}
+
+{% block title %}Deliveries - Sat34Arts Gallery{% endblock %}
+{% block eyebrow %}Fulfilment{% endblock %}
+{% block page_title %}Deliveries{% endblock %}
+
+{% block content %}
+<div class="flex flex-wrap gap-2 mb-5 text-xs">
+    <a href="{% url 'staff:delivery_list' %}" class="rounded-full border border-line bg-white px-3 py-1.5 hover:border-terracotta">All {{ total_count }}</a>
+    {% for tab in status_tabs %}
+    <a href="?status={{ tab.value }}" class="rounded-full border px-3 py-1.5 hover:border-terracotta {% if status_filter == tab.value %}border-terracotta bg-terracotta/10 text-terracotta{% else %}border-line bg-white{% endif %}">{{ tab.label }} {{ tab.count }}</a>
+    {% endfor %}
+</div>
+
+{% if deliveries %}
+{% regroup deliveries by get_status_display as groups %}
+<div class="space-y-6">
+    {% for group in groups %}
+    <section class="bg-white border border-line rounded-lg shadow-soft overflow-hidden">
+        <div class="px-5 py-3 border-b border-line flex items-center justify-between">
+            <h2 class="font-serif text-xl">{{ group.grouper }}</h2>
+            <span class="text-xs text-muted">{{ group.list|length }} shown</span>
+        </div>
+        <div class="divide-y divide-line">
+            {% for delivery in group.list %}
+            <div class="px-5 py-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+                <div class="lg:col-span-3">
+                    <a href="{% url 'staff:order_detail' delivery.order.pk %}" class="font-medium text-ink hover:text-terracotta tabular-num">{{ delivery.order.order_number }}</a>
+                    <p class="text-xs text-muted">{{ delivery.order.customer_name }}</p>
+                </div>
+                <div class="lg:col-span-3 text-sm">
+                    <p class="text-stone-700">{{ delivery.short_address }}</p>
+                    <p class="text-xs text-muted">Created {{ delivery.created_at|date:"d M Y, H:i" }}</p>
+                </div>
+                <div class="lg:col-span-2 text-sm">
+                    {% include "staff/includes/status_badge.html" with label=delivery.get_status_display tone=delivery.status|status_tone:"delivery" %}
+                </div>
+                <div class="lg:col-span-4">
+                    {% if delivery.allowed_statuses %}
+                    <form method="post" action="{% url 'staff:delivery_status' delivery.order.pk %}" class="flex flex-col sm:flex-row gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <select name="status" class="field-input sm:max-w-[11rem]" aria-label="Next delivery status for {{ delivery.order.order_number }}">
+                            {% for value, label in delivery.allowed_statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                        </select>
+                        <input type="text" name="note" class="field-input" placeholder="Note (optional)" maxlength="500" aria-label="Delivery note">
+                        <button type="submit" class="rounded-md bg-ink px-3 py-2 text-xs font-medium text-white hover:bg-stone-800 whitespace-nowrap">Update</button>
+                    </form>
+                    {% else %}
+                    <p class="text-xs text-muted">No transitions available.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{% include "staff/includes/pagination.html" %}
+{% else %}
+{% include "staff/includes/empty_state.html" with title="No deliveries" message="Deliveries appear here as soon as orders are placed." %}
+{% endif %}
+{% endblock %}

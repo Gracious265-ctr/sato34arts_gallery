@@ -1,0 +1,87 @@
+{% extends "staff/base_staff.html" %}
+{% load staff_ui %}
+
+{% block title %}Payments - Sat34Arts Gallery{% endblock %}
+{% block eyebrow %}Money{% endblock %}
+{% block page_title %}COD ledger{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Cash received (paid)</p><p class="mt-2 font-serif text-3xl tabular-num">{{ summary.paid|money }}</p></div>
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Outstanding COD</p><p class="mt-2 font-serif text-3xl tabular-num">{{ summary.outstanding|money }}</p></div>
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Cancelled</p><p class="mt-2 font-serif text-3xl tabular-num">{{ summary.cancelled|money }}</p></div>
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Net received</p><p class="mt-2 font-serif text-3xl tabular-num">{{ summary.net|money }}</p><p class="mt-1 text-xs text-muted">Paid minus fees and refunds</p></div>
+</div>
+
+<form method="get" class="bg-white border border-line rounded-lg p-4 shadow-soft mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+    <div>
+        <label for="{{ form.start_date.id_for_label }}" class="field-label">From</label>
+        {{ form.start_date }}
+        {% if form.start_date.errors %}<p class="field-error">{{ form.start_date.errors|join:", " }}</p>{% endif %}
+    </div>
+    <div>
+        <label for="{{ form.end_date.id_for_label }}" class="field-label">To</label>
+        {{ form.end_date }}
+        {% if form.end_date.errors %}<p class="field-error">{{ form.end_date.errors|join:", " }}</p>{% endif %}
+    </div>
+    <div>
+        <label for="{{ form.status.id_for_label }}" class="field-label">Status</label>
+        {{ form.status }}
+    </div>
+    <div>
+        <label for="q" class="field-label">Search</label>
+        <input type="text" name="q" id="q" value="{{ q }}" class="field-input" placeholder="Order, customer, reference">
+    </div>
+    <div class="flex gap-2">
+        <button type="submit" class="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Apply</button>
+        <a href="{% url 'staff:payment_list' %}" class="rounded-md border border-line bg-white px-4 py-2 text-sm text-stone-700 hover:bg-subtle">Reset</a>
+    </div>
+</form>
+
+{% if payments %}
+<div class="bg-white border border-line rounded-lg shadow-soft overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-subtle/70 border-b border-line">
+                <tr>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Date</th>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Order</th>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Customer</th>
+                    <th class="px-4 py-3 text-left text-xs uppercase tracking-[0.12em] text-muted">Status</th>
+                    <th class="px-4 py-3 text-right text-xs uppercase tracking-[0.12em] text-muted">Amount</th>
+                    <th class="px-4 py-3 text-right text-xs uppercase tracking-[0.12em] text-muted">Fee</th>
+                    <th class="px-4 py-3 text-right text-xs uppercase tracking-[0.12em] text-muted">Refund</th>
+                    <th class="px-4 py-3 text-right text-xs uppercase tracking-[0.12em] text-muted">Net</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+                {% for payment in payments %}
+                <tr class="hover:bg-linen/60">
+                    <td class="px-4 py-3 text-muted whitespace-nowrap">{{ payment.created_at|date:"d M Y, H:i" }}</td>
+                    <td class="px-4 py-3"><a href="{% url 'staff:order_detail' payment.order.pk %}" class="font-medium text-ink hover:text-terracotta tabular-num">{{ payment.order.order_number }}</a></td>
+                    <td class="px-4 py-3">{{ payment.order.customer_name|default:"—" }}</td>
+                    <td class="px-4 py-3">{% include "staff/includes/status_badge.html" with label=payment.get_status_display tone=payment.status|status_tone:"payment" %}</td>
+                    <td class="px-4 py-3 text-right tabular-num">{{ payment.amount|money }}</td>
+                    <td class="px-4 py-3 text-right tabular-num">{{ payment.fee_amount|money }}</td>
+                    <td class="px-4 py-3 text-right tabular-num">{{ payment.refund_amount|money }}</td>
+                    <td class="px-4 py-3 text-right tabular-num">{{ payment.net_amount|money }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot class="bg-subtle/50 border-t border-line font-medium">
+                <tr>
+                    <td colspan="4" class="px-4 py-3 text-right">Paid totals</td>
+                    <td class="px-4 py-3 text-right tabular-num">{{ summary.paid|money }}</td>
+                    <td class="px-4 py-3 text-right tabular-num">{{ summary.fees|money }}</td>
+                    <td class="px-4 py-3 text-right tabular-num">{{ summary.refunds|money }}</td>
+                    <td class="px-4 py-3 text-right tabular-num">{{ summary.net|money }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% include "staff/includes/pagination.html" %}
+{% else %}
+{% include "staff/includes/empty_state.html" with title="No payments match" message="Adjust the filters or date range." %}
+{% endif %}
+{% endblock %}

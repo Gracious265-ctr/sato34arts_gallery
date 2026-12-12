@@ -1,0 +1,5 @@
+Django>=6.0,<7.0
+Pillow>=10.0
+django-crispy-forms>=2.0
+crispy-bootstrap5>=2024.2
+psycopg[binary]>=3.1

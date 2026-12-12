@@ -1,0 +1,27 @@
+{% extends "staff/base_staff.html" %}
+
+{% block title %}{% if category %}Edit category{% else %}New category{% endif %} - Sat34Arts Gallery{% endblock %}
+{% block eyebrow %}Categories{% endblock %}
+{% block page_title %}{% if category %}Edit {{ category.name }}{% else %}New category{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-xl">
+    <div class="bg-white border border-line rounded-lg p-6 shadow-soft">
+        <form method="post" class="space-y-5">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+            {% for field in form %}
+            <div>
+                <label for="{{ field.id_for_label }}" class="field-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}<p class="field-error">{{ field.errors|join:", " }}</p>{% endif %}
+            </div>
+            {% endfor %}
+            <div class="flex gap-3">
+                <button type="submit" class="rounded-md bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-stone-800">Save</button>
+                <a href="{% url 'staff:category_list' %}" class="rounded-md border border-line bg-white px-5 py-2.5 text-sm text-stone-700 hover:bg-subtle">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

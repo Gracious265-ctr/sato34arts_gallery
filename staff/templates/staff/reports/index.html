@@ -1,0 +1,102 @@
+{% extends "staff/base_staff.html" %}
+{% load staff_ui %}
+
+{% block title %}Reports - Sat34Arts Gallery{% endblock %}
+{% block eyebrow %}Money{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block page_actions %}
+{% if ledger %}
+<a href="{% url 'staff:report_export' %}?{{ request.GET.urlencode }}" class="inline-flex items-center rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Export CSV</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<form method="get" class="bg-white border border-line rounded-lg p-4 shadow-soft mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end no-print">
+    <div>
+        <label for="{{ form.start_date.id_for_label }}" class="field-label">From</label>
+        {{ form.start_date }}
+        {% if form.start_date.errors %}<p class="field-error">{{ form.start_date.errors|join:", " }}</p>{% endif %}
+    </div>
+    <div>
+        <label for="{{ form.end_date.id_for_label }}" class="field-label">To</label>
+        {{ form.end_date }}
+        {% if form.end_date.errors %}<p class="field-error">{{ form.end_date.errors|join:", " }}</p>{% endif %}
+    </div>
+    <div>
+        <label for="{{ form.status.id_for_label }}" class="field-label">Payment status</label>
+        {{ form.status }}
+    </div>
+    <div class="flex gap-2">
+        <button type="submit" class="rounded-md bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">Apply</button>
+        <a href="{% url 'staff:reports' %}" class="rounded-md border border-line bg-white px-4 py-2 text-sm text-stone-700 hover:bg-subtle">Reset</a>
+    </div>
+</form>
+
+{% if ledger %}
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-6">
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Artwork sales (confirmed)</p><p class="mt-2 font-serif text-3xl tabular-num">{{ order_totals.artwork_sales|default:0|money }}</p><p class="text-xs text-muted mt-1">{{ order_totals.order_count|default:0 }} paid order(s)</p></div>
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Delivery charges</p><p class="mt-2 font-serif text-3xl tabular-num">{{ order_totals.delivery_charges|default:0|money }}</p></div>
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Fees</p><p class="mt-2 font-serif text-3xl tabular-num">{{ summary.fees|money }}</p></div>
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Refunds</p><p class="mt-2 font-serif text-3xl tabular-num">{{ summary.refunds|money }}</p></div>
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Outstanding COD</p><p class="mt-2 font-serif text-3xl tabular-num">{{ outstanding_cod|money }}</p></div>
+    <div class="bg-white border border-line rounded-lg p-5 shadow-soft"><p class="text-[11px] uppercase tracking-[0.16em] text-muted">Net received</p><p class="mt-2 font-serif text-3xl tabular-num">{{ net_received|money }}</p><p class="text-xs text-muted mt-1">Paid minus fees and refunds</p></div>
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+    <section class="bg-white border border-line rounded-lg shadow-soft">
+        <div class="px-5 py-4 border-b border-line"><h2 class="font-serif text-2xl">Payments by status</h2></div>
+        <table class="min-w-full text-sm">
+            <thead class="bg-subtle/70 border-b border-line"><tr><th class="px-5 py-2 text-left text-xs uppercase tracking-[0.12em] text-muted">Status</th><th class="px-5 py-2 text-right text-xs uppercase tracking-[0.12em] text-muted">Count</th><th class="px-5 py-2 text-right text-xs uppercase tracking-[0.12em] text-muted">Amount</th></tr></thead>
+            <tbody class="divide-y divide-line">
+                {% for row in payments_by_status %}
+                <tr><td class="px-5 py-2">{{ row.status|capfirst }}</td><td class="px-5 py-2 text-right tabular-nums">{{ row.count }}</td><td class="px-5 py-2 text-right tabular-num">{{ row.total|money }}</td></tr>
+                {% empty %}
+                <tr><td colspan="3" class="px-5 py-4 text-muted">No payments in range.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+
+    <section class="xl:col-span-2 bg-white border border-line rounded-lg shadow-soft overflow-hidden">
+        <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+            <h2 class="font-serif text-2xl">Ledger</h2>
+            <span class="text-xs text-muted">Showing up to 200 rows</span>
+        </div>
+        <div class="overflow-x-auto max-h-[32rem]">
+            <table class="min-w-full text-sm">
+                <thead class="bg-subtle/70 border-b border-line sticky top-0">
+                    <tr>
+                        <th class="px-4 py-2 text-left text-xs uppercase tracking-[0.12em] text-muted">Date</th>
+                        <th class="px-4 py-2 text-left text-xs uppercase tracking-[0.12em] text-muted">Order</th>
+                        <th class="px-4 py-2 text-left text-xs uppercase tracking-[0.12em] text-muted">Status</th>
+                        <th class="px-4 py-2 text-right text-xs uppercase tracking-[0.12em] text-muted">Amount</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    {% for payment in ledger %}
+                    <tr>
+                        <td class="px-4 py-2 text-muted whitespace-nowrap">{{ payment.created_at|date:"d M Y, H:i" }}</td>
+                        <td class="px-4 py-2"><a href="{% url 'staff:order_detail' payment.order.pk %}" class="tabular-num text-ink hover:text-terracotta">{{ payment.order.order_number }}</a></td>
+                        <td class="px-4 py-2">{{ payment.get_status_display }}</td>
+                        <td class="px-4 py-2 text-right tabular-num">{{ payment.amount|money }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% else %}
+{% include "staff/includes/empty_state.html" with title="No report data" message="Choose a date range to see the COD ledger and totals." %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<style>
+@media print {
+    aside, header, form, .no-print, #confirm-dialog { display: none !important; }
+    main { padding: 0 !important; }
+    body { background: #fff !important; }
+}
+</style>
+{% endblock %}

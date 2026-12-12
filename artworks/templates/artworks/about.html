@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}About - Sat34Arts Gallery{% endblock %}
+
+{% block content %}
+<section class="border-b border-line bg-subtle/40">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+    <p class="text-xs uppercase tracking-[0.24em] text-muted mb-4">About</p>
+    <h1 class="font-serif text-4xl sm:text-5xl text-ink leading-tight max-w-3xl">{{ gallery_profile.tagline|default:"Art made by hand, offered with care." }}</h1>
+    <p class="mt-5 text-muted text-lg max-w-2xl leading-relaxed">{{ gallery_profile.about_text|default:"Sat34Arts Gallery presents original paintings direct from the artist — singular works created with intention and meant to be lived with."|truncatechars:280 }}</p>
+  </div>
+</section>
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+    <div class="md:col-span-7 space-y-6 text-stone-700 leading-relaxed">
+      {% if gallery_profile.about_text %}
+      <div class="whitespace-pre-line">{{ gallery_profile.about_text }}</div>
+      {% else %}
+      <p>Each painting in this collection is an original work. There are no prints, no replicas, and no mass production — just one piece, made once.</p>
+      <p>The gallery exists to connect people with art that feels personal. Whether you are collecting your first original or adding to a growing space, every work here is presented honestly with clear details, pricing, and provenance.</p>
+      <p>Based in Malawi, Sat34Arts offers local delivery arrangements and personal support for every order.</p>
+      {% endif %}
+    </div>
+    <div class="md:col-span-5">
+      <div class="bg-white border border-line rounded-lg p-6 shadow-soft">
+        <p class="text-[11px] uppercase tracking-[0.18em] text-muted mb-4">At a glance</p>
+        <dl class="space-y-4 text-sm">
+          <div class="flex justify-between gap-4 border-b border-line pb-3"><dt class="text-muted">Works</dt><dd class="text-ink font-medium">Original paintings</dd></div>
+          <div class="flex justify-between gap-4 border-b border-line pb-3"><dt class="text-muted">Availability</dt><dd class="text-ink font-medium">One of one</dd></div>
+          <div class="flex justify-between gap-4 border-b border-line pb-3"><dt class="text-muted">Location</dt><dd class="text-ink font-medium text-right">{{ gallery_profile.business_address|default:"Malawi" }}</dd></div>
+          <div class="flex justify-between gap-4"><dt class="text-muted">Currency</dt><dd class="text-ink font-medium tabular-num">MWK</dd></div>
+        </dl>
+        <a href="{% url 'artworks:gallery' %}" class="mt-6 inline-flex w-full justify-center items-center rounded-md bg-ink px-5 py-3 text-sm font-medium text-white hover:bg-stone-800 transition-colors">Browse the collection</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

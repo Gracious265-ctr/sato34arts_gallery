@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Order {{ order.order_number|default:order.pk }} - Sat34Arts Gallery{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+        <div>
+            <p class="text-xs uppercase tracking-[0.2em] text-muted mb-3">Order</p>
+            <h1 class="font-serif text-4xl text-ink">Order <span class="tabular-num">{{ order.order_number|default:order.pk }}</span></h1>
+            <p class="mt-2 text-muted">Placed on <span class="tabular-num">{{ order.created_at|date:"d M Y, H:i" }}</span></p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+            {% if user.is_staff %}
+            <a href="{% url 'staff:order_detail' order.pk %}" class="inline-flex items-center rounded-md bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-stone-800">Open in Studio</a>
+            {% endif %}
+            <a href="{% url 'orders:order_track' %}" class="inline-flex items-center rounded-md border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-subtle">Track another order</a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-6">
+            <div class="bg-white border border-line rounded-lg p-6 shadow-soft">
+                <h2 class="font-serif text-2xl text-ink mb-5">Items</h2>
+                <div class="divide-y divide-line">
+                    {% for item in order_items %}
+                    <div class="py-4 first:pt-0 last:pb-0 flex items-start justify-between gap-4">
+                        <div>
+                            <p class="font-medium text-ink">{{ item.artwork_title|default:item.artwork.title }}</p>
+                            <p class="mt-1 text-sm text-muted">Ref. <span class="tabular-num">{{ item.artwork_reference|default:item.artwork.reference_code }}</span></p>
+                            <p class="mt-1 text-sm text-muted">Qty <span class="tabular-num">{{ item.quantity }}</span></p>
+                        </div>
+                        <p class="text-sm font-medium text-ink tabular-num whitespace-nowrap">MWK {{ item.total_price|floatformat:0|intcomma }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-sm text-muted py-2">No items found.</p>
+                    {% endfor %}
+                </div>
+                <div class="mt-5 border-t border-line pt-5 space-y-2 text-sm">
+                    <div class="flex justify-between gap-4"><span class="text-muted">Artwork total</span><span class="text-ink tabular-num">MWK {{ order.total_price|floatformat:0|intcomma }}</span></div>
+                    <div class="flex justify-between gap-4"><span class="text-muted">Delivery</span><span class="text-ink tabular-num">MWK {{ order.delivery_charge|floatformat:0|intcomma }}</span></div>
+                    <div class="flex justify-between gap-4 pt-2 border-t border-line text-base"><span class="font-medium text-stone-700">Total</span><span class="font-medium text-ink tabular-num">MWK {{ order.total_with_delivery|floatformat:0|intcomma }}</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-6">
+            <div class="bg-white border border-line rounded-lg p-6 shadow-soft">
+                <h2 class="font-serif text-2xl text-ink mb-4">Status</h2>
+                <dl class="space-y-3 text-sm">
+                    <div class="flex justify-between gap-4"><dt class="text-muted">Order</dt><dd class="font-medium">{{ order.get_status_display }}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-muted">Payment</dt><dd class="font-medium">{% if order.payment %}{{ order.payment.get_status_display }}{% else %}—{% endif %}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-muted">Delivery</dt><dd class="font-medium">{% if order.delivery %}{{ order.delivery.get_status_display }}{% else %}—{% endif %}</dd></div>
+                    <div class="flex justify-between gap-4"><dt class="text-muted">Method</dt><dd>{{ order.get_payment_method_display }}</dd></div>
+                </dl>
+            </div>
+
+            <div class="bg-white border border-line rounded-lg p-6 shadow-soft">
+                <h2 class="font-serif text-2xl text-ink mb-4">Contact</h2>
+                <dl class="space-y-2 text-sm">
+                    <div><dt class="text-muted">Name</dt><dd>{{ order.customer_name|default:"—" }}</dd></div>
+                    <div><dt class="text-muted">Phone</dt><dd class="tabular-num">{{ order.customer_phone|default:"—" }}</dd></div>
+                    <div><dt class="text-muted">Email</dt><dd class="break-all">{{ order.customer_email|default:"—" }}</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

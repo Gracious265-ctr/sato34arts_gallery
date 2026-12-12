@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block title %}Cart - Sat34Arts Gallery{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+    <div class="mb-8">
+        <p class="text-xs uppercase tracking-[0.2em] text-muted mb-3">Your selection</p>
+        <h1 class="font-serif text-4xl sm:text-5xl text-ink">Shopping cart</h1>
+        <p class="mt-3 text-muted">Each original artwork is unique and limited to one per order.</p>
+    </div>
+
+    {% if cart_items %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-8 space-y-4">
+            {% for item in cart_items %}
+            <div class="bg-white border border-line rounded-lg p-4 sm:p-5 flex flex-col sm:flex-row gap-5">
+                <a href="{% url 'artworks:detail' item.artwork.reference_code %}" class="flex-shrink-0 w-full sm:w-36 bg-subtle border border-line rounded-md p-3 flex items-center justify-center aspect-[4/5] sm:aspect-square focus-outline">
+                    {% if item.artwork.cover_image_card %}
+                    <img src="{{ item.artwork.cover_image_card.url }}" alt="{{ item.artwork.title }}" class="max-h-full max-w-full object-contain" loading="lazy" decoding="async">
+                    {% else %}
+                    <span class="text-[11px] uppercase tracking-[0.16em] text-muted text-center">No image</span>
+                    {% endif %}
+                </a>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-4">
+                        <div>
+                            <p class="text-[11px] uppercase tracking-[0.16em] text-muted">{{ item.artwork.category.name }}</p>
+                            <a href="{% url 'artworks:detail' item.artwork.reference_code %}" class="mt-1 inline-block font-serif text-2xl text-ink hover:text-terracotta transition-colors focus-outline">
+                                {{ item.artwork.title }}
+                            </a>
+                            <p class="mt-1 text-sm text-muted">Ref. <span class="tabular-num">{{ item.artwork.reference_code }}</span></p>
+                        </div>
+                        <p class="text-base font-medium text-ink tabular-num whitespace-nowrap">MWK {{ item.total_price|floatformat:0|intcomma }}</p>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between gap-4 border-t border-line pt-4">
+                        <p class="text-sm text-muted">Quantity: <span class="tabular-num text-stone-700">1</span> <span class="text-stone-400">(original)</span></p>
+                        <form method="post" action="{% url 'cart:remove_from_cart' item.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="text-sm text-muted hover:text-red-700 underline underline-offset-2 focus-outline">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="lg:col-span-4">
+            <div class="bg-white border border-line rounded-lg p-6 shadow-soft sticky top-24">
+                <h2 class="font-serif text-2xl text-ink">Order summary</h2>
+                <div class="mt-5 space-y-3 text-sm">
+                    <div class="flex justify-between gap-4">
+                        <span class="text-muted">Items</span>
+                        <span class="text-ink tabular-num">{{ total_items }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-muted">Artwork subtotal</span>
+                        <span class="text-ink tabular-num">MWK {{ total_price|floatformat:0|intcomma }}</span>
+                    </div>
+                    <div class="flex justify-between gap-4">
+                        <span class="text-muted">Delivery</span>
+                        <span class="text-muted">Calculated at arrangement</span>
+                    </div>
+                </div>
+                <div class="mt-5 border-t border-line pt-5 flex justify-between gap-4 items-baseline">
+                    <span class="text-sm font-medium text-stone-700">Subtotal</span>
+                    <span class="text-xl font-medium text-ink tabular-num">MWK {{ total_price|floatformat:0|intcomma }}</span>
+                </div>
+                <p class="mt-2 text-xs text-muted">Delivery charge may be added during order confirmation.</p>
+
+                <a href="{% url 'cart:checkout' %}" class="mt-6 w-full inline-flex justify-center items-center rounded-md bg-terracotta px-5 py-3.5 text-sm font-medium text-white hover:bg-terracotta-dark transition-colors focus-outline">
+                    Proceed to checkout
+                </a>
+                <a href="{% url 'artworks:gallery' %}" class="mt-3 w-full inline-flex justify-center items-center rounded-md border border-stone-300 bg-white px-5 py-3 text-sm font-medium text-stone-700 hover:bg-subtle transition-colors focus-outline">
+                    Continue browsing
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="bg-white border border-line rounded-lg p-12 text-center max-w-xl mx-auto">
+        <div class="mx-auto w-12 h-12 rounded-full bg-subtle flex items-center justify-center text-muted mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z"/></svg>
+        </div>
+        <h2 class="font-serif text-3xl text-ink">Your cart is empty</h2>
+        <p class="mt-3 text-muted">Discover original paintings and add a piece you love.</p>
+        <a href="{% url 'artworks:gallery' %}" class="mt-6 inline-flex items-center rounded-md bg-ink px-5 py-3 text-sm font-medium text-white hover:bg-stone-800 transition-colors focus-outline">Browse the gallery</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
